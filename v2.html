@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#070709" />
+<meta property="og:title" content="복리의 착시 — Noir Signal Editorial v2" />
+<meta property="og:description" content="1px 연속 스크러빙, 텍스트 다이어트, 제자리 서랍, 벤토 인출로 깎아낸 3막 학습 문법" />
+<title>복리의 착시 — Noir Signal v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #070709;
+    --surface: #101014;
+    --surface-2: #17171D;
+    --border: rgba(255, 255, 255, 0.09);
+    --border-hi: rgba(255, 255, 255, 0.22);
+    --text: #F4F3F0;
+    --muted: #7C7C86;
+    --dim: rgba(255, 255, 255, 0.26);
+    --signal: #FF4D00;
+    --signal-soft: rgba(255, 77, 0, 0.14);
+    --signal-glow: rgba(255, 77, 0, 0.45);
+    --serif: "Noto Serif KR", "AppleMyungjo", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); color: var(--text); scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans); background: var(--bg); color: var(--text);
+    line-height: 1.55; overflow-x: clip; -webkit-font-smoothing: antialiased;
+  }
+  /* Hairline top progress */
+  #rail {
+    position: fixed; top: 0; left: 0; height: 2px; width: 0%; z-index: 90;
+    background: var(--signal); box-shadow: 0 0 12px var(--signal-glow);
+  }
+  /* Minimal top bar */
+  .topbar {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 80;
+    display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px;
+    background: rgba(12, 12, 16, 0.78); backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+  }
+  .topbar a {
+    font-size: 11px; font-weight: 600; color: var(--muted); text-decoration: none;
+    padding: 6px 12px; border-radius: 999px; transition: all 0.25s var(--ease); white-space: nowrap;
+  }
+  .topbar a.active { color: #fff; background: rgba(255,255,255,0.1); }
+  .eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--muted); display: inline-flex; align-items: center; gap: 8px;
+  }
+  .eyebrow i { width: 6px; height: 6px; border-radius: 50%; background: var(--signal); display: inline-block; }
+
+  /* ACT 1: 1px CONTINUOUS SCRUBBING CINEMA STAGE */
+  #act1-runway { height: 380vh; position: relative; }
+  .cinema-stage {
+    position: sticky; top: 0; height: 100svh; width: 100%;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 72px 28px 34px; max-width: 1040px; margin: 0 auto;
+    background: radial-gradient(circle at 75% 42%, rgba(255,77,0,0.08), transparent 52%);
+  }
+  .stage-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+  .caption-wrap { max-width: 580px; }
+  .editorial-h1 {
+    font-family: var(--serif); font-weight: 700; letter-spacing: -0.03em;
+    font-size: clamp(1.85rem, 4.6vw, 3.35rem); line-height: 1.18; margin: 10px 0 8px;
+    transition: opacity 0.35s var(--ease);
+  }
+  .editorial-sub { font-size: clamp(0.92rem, 1.4vw, 1.05rem); color: var(--muted); min-height: 1.6em; }
+  .kpi-block { text-align: right; }
+  .kpi-year { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .kpi-num {
+    font-size: clamp(2.1rem, 5vw, 3.7rem); font-weight: 700; letter-spacing: -0.04em;
+    line-height: 1.05; font-variant-numeric: tabular-nums; transition: color 0.35s var(--ease);
+  }
+  .kpi-num.lit { color: var(--signal); }
+  .kpi-ratio { font-size: 12px; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+  .stage-canvas { flex: 1; display: flex; align-items: center; min-height: 0; margin: 10px 0; }
+  .stage-canvas svg { width: 100%; max-height: 46vh; height: 100%; overflow: visible; }
+
+  .stage-bottom {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    padding-top: 14px; border-top: 1px solid var(--border);
+  }
+  .scrub-dots { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+  .scrub-track { width: 120px; height: 2px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; }
+  .scrub-fill { height: 100%; width: 0%; background: var(--signal); }
+  .climax-tools {
+    display: flex; flex-wrap: wrap; gap: 8px; opacity: 0; pointer-events: none;
+    transform: translateY(6px); transition: all 0.45s var(--ease);
+  }
+  .climax-tools.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .pill {
+    cursor: pointer; font: inherit; font-size: 12px; font-weight: 600;
+    padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border); color: var(--text); transition: all 0.2s;
+  }
+  .pill:hover, .pill.on { border-color: var(--signal); color: #fff; background: var(--signal-soft); }
+  .pill.drawer-trigger { color: var(--signal); border-color: rgba(255,77,0,0.35); background: transparent; }
+
+  /* ACT 2: ZERO-HOMEWORK FREE SLIDER */
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+  #act2 { padding: 110px 0 90px; border-top: 1px solid var(--border); }
+  .sec-h2 {
+    font-family: var(--serif); font-size: clamp(1.65rem, 3.6vw, 2.55rem);
+    letter-spacing: -0.03em; line-height: 1.22; margin: 10px 0 8px;
+  }
+  .sec-sub { color: var(--muted); font-size: 0.96rem; margin-bottom: 32px; }
+  .lab-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 24px;
+    padding: 32px; display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 36px; align-items: center;
+  }
+  .lab-readout { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+  .lab-big { font-size: clamp(1.8rem, 3.4vw, 2.6rem); font-weight: 700; letter-spacing: -0.04em; color: var(--signal); font-variant-numeric: tabular-nums; }
+  .rule72-line {
+    font-size: 13px; color: var(--text); padding: 6px 12px; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--border); font-variant-numeric: tabular-nums;
+  }
+  .rule72-line strong { color: var(--signal); }
+  #lab-svg { width: 100%; height: 210px; overflow: visible; display: block; }
+  .ctrl { margin-bottom: 22px; }
+  .ctrl-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px; color: var(--muted); }
+  .ctrl-head strong { color: var(--text); font-size: 15px; font-variant-numeric: tabular-nums; }
+  input[type="range"] {
+    width: 100%; -webkit-appearance: none; height: 4px; border-radius: 99px;
+    background: rgba(255,255,255,0.14); outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--signal); border: 3px solid var(--bg); cursor: pointer;
+    box-shadow: 0 0 16px var(--signal-glow);
+  }
+  .toggle-inf {
+    width: 100%; padding: 12px 15px; border-radius: 14px; cursor: pointer; font: inherit;
+    font-size: 13px; font-weight: 600; color: var(--muted); background: var(--surface-2);
+    border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+    transition: all 0.25s;
+  }
+  .toggle-inf.on { color: var(--text); border-color: var(--border-hi); }
+  #inf-note { font-size: 12px; color: var(--muted); margin-top: 10px; min-height: 18px; }
+  .drawer-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+
+  /* ACT 3: EDITORIAL BENTO RETRIEVAL */
+  #act3 { padding: 90px 0 110px; border-top: 1px solid var(--border); }
+  .bento-top { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px; margin-bottom: 24px; }
+  .counter {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.06em; padding: 7px 14px; border-radius: 999px;
+    border: 1px solid var(--border); color: var(--muted); transition: all 0.3s;
+  }
+  .counter.done { border-color: var(--signal); color: var(--signal); background: var(--signal-soft); }
+  .bento-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; }
+  .b-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+    padding: 26px; transition: all 0.4s var(--ease);
+  }
+  .b-card.unlocked { border-color: rgba(255,77,0,0.55); box-shadow: 0 0 40px rgba(255,77,0,0.1); }
+  .b-card.shake { animation: shake 0.32s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+  .s7 { grid-column: span 7; }
+  .s5 { grid-column: span 5; }
+  .b-card h3 { font-family: var(--serif); font-size: 1.18rem; line-height: 1.48; margin: 10px 0 14px; font-weight: 600; }
+  .slot {
+    display: inline-block; padding: 0 10px; border-radius: 8px;
+    border: 1px dashed var(--border-hi); color: var(--muted); font-family: var(--sans); font-size: 0.95rem;
+  }
+  .b-card.unlocked .slot {
+    border: 1px solid var(--signal); color: var(--signal); background: var(--signal-soft); font-weight: 700;
+  }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opt {
+    cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; padding: 8px 13px;
+    border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border);
+    color: var(--text); transition: all 0.2s;
+  }
+  .opt:hover { border-color: var(--signal); }
+  .b-note { font-size: 12px; color: var(--muted); margin-top: 10px; min-height: 18px; }
+
+  /* IN-CONTEXT SLIDING DRAWER */
+  #backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.68); backdrop-filter: blur(8px);
+    opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 120;
+  }
+  #backdrop.open { opacity: 1; pointer-events: auto; }
+  #drawer {
+    position: fixed; top: 0; right: 0; height: 100svh; width: min(440px, 92vw); z-index: 130;
+    background: #0F0F13; border-left: 1px solid var(--border-hi); padding: 32px 26px;
+    overflow-y: auto; transform: translateX(100%); transition: transform 0.38s var(--ease);
+  }
+  #drawer.open { transform: translateX(0); }
+  .d-close {
+    float: right; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
+    background: transparent; color: var(--text); cursor: pointer; font-size: 15px;
+  }
+  #drawer-content h3 { font-family: var(--serif); font-size: 1.45rem; line-height: 1.3; margin: 14px 0 14px; }
+  #drawer-content p { font-size: 0.94rem; color: #C5C4C0; margin-bottom: 14px; }
+  .d-box { padding: 16px; border-radius: 16px; background: var(--surface-2); border-left: 2px solid var(--signal); margin: 16px 0; font-size: 13px; }
+
+  footer {
+    border-top: 1px solid var(--border); padding: 40px 24px 64px; text-align: center;
+    font-size: 12px; color: var(--muted);
+  }
+  footer span { color: var(--signal); }
+
+  @media (max-width: 820px) {
+    .cinema-stage { padding: 62px 18px 22px; }
+    .stage-top { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .kpi-block { text-align: left; }
+    .lab-card { grid-template-columns: 1fr; padding: 22px 18px; gap: 24px; }
+    .s7, .s5 { grid-column: span 12; }
+    .b-card { padding: 20px; }
+    input[type="range"]::-webkit-slider-thumb { width: 26px; height: 26px; }
+  }
+</style>
+</head>
+<body>
+<div id="rail"></div>
+<nav class="topbar" aria-label="3막 내비게이션">
+  <a href="#act1-runway" class="active" data-nav="act1">1막 연속 해부</a>
+  <a href="#act2" data-nav="act2">2막 자유 탐색</a>
+  <a href="#act3" data-nav="act3">3막 벤토 지도</a>
+</nav>
+
+<!-- ACT 1: 1px CONTINUOUS SCRUBBING STAGE -->
+<section id="act1-runway">
+  <div class="cinema-stage">
+    <div class="stage-top">
+      <div class="caption-wrap">
+        <span class="eyebrow"><i></i><span id="phase-tag">ACT 01 · 1PX CONTINUOUS SCRUB</span></span>
+        <h1 class="editorial-h1" id="stage-h1">원금은 바닥을 지킨다.</h1>
+        <p class="editorial-sub" id="stage-sub">매년 10%씩 커지는 1,000만 원. 천천히 스크롤해 보세요.</p>
+      </div>
+      <div class="kpi-block">
+        <div class="kpi-year" id="kpi-year">YEAR 00 / 30</div>
+        <div class="kpi-num" id="kpi-num">1,000만</div>
+        <div class="kpi-ratio" id="kpi-ratio">이자의 이자 0.0%</div>
+      </div>
+    </div>
+
+    <div class="stage-canvas">
+      <svg viewBox="0 0 760 320" aria-label="30년 복리 연속 스크러빙 그래프">
+        <defs>
+          <linearGradient id="sigFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="rgba(255,77,0,0.36)"/>
+            <stop offset="100%" stop-color="rgba(255,77,0,0.01)"/>
+          </linearGradient>
+          <filter id="sigGlow" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="4" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <!-- Sparse editorial grid -->
+        <g stroke="rgba(255,255,255,0.07)" stroke-width="1">
+          <line x1="44" y1="284" x2="724" y2="284"/>
+          <line x1="44" y1="213" x2="724" y2="213" stroke-dasharray="2 6"/>
+          <line x1="44" y1="142" x2="724" y2="142" stroke-dasharray="2 6"/>
+          <line x1="44" y1="71" x2="724" y2="71" stroke-dasharray="2 6"/>
+        </g>
+        <g fill="#7C7C86" font-size="11">
+          <text x="34" y="288" text-anchor="end">0</text>
+          <text x="34" y="217" text-anchor="end">5천만</text>
+          <text x="34" y="146" text-anchor="end">1억</text>
+          <text x="34" y="75" text-anchor="end">1.5억</text>
+          <text x="44" y="308">0년</text>
+          <text x="270" y="308" text-anchor="middle">10년</text>
+          <text x="497" y="308" text-anchor="middle">20년</text>
+          <text x="724" y="308" text-anchor="end">30년</text>
+        </g>
+
+        <!-- Layer 1: Principal (monochrome hairline) -->
+        <g id="g-principal">
+          <rect id="p-band" x="44" y="270" width="0" height="14" fill="rgba(255,255,255,0.07)"/>
+          <line id="p-line" x1="44" y1="270" x2="44" y2="270" stroke="rgba(255,255,255,0.45)" stroke-width="1.8"/>
+        </g>
+        <!-- Layer 2: Simple linear intuition -->
+        <g id="g-simple" opacity="0">
+          <polygon id="s-poly" points="44,270 44,270 44,270" fill="rgba(255,255,255,0.05)"/>
+          <line id="s-line" x1="44" y1="270" x2="44" y2="270" stroke="rgba(255,255,255,0.55)" stroke-width="2" stroke-dasharray="6 6"/>
+          <circle id="s-dot" cx="44" cy="270" r="4" fill="#F4F3F0"/>
+          <text id="s-lbl" x="44" y="260" fill="#A1A1AA" font-size="11" text-anchor="end"></text>
+        </g>
+        <!-- Layer 3: Vermilion Signal Compound Curve -->
+        <g id="g-compound" opacity="0">
+          <path id="c-area" fill="url(#sigFill)"/>
+          <path id="c-line" fill="none" stroke="#FF4D00" stroke-width="3.2" stroke-linecap="round" filter="url(#sigGlow)"/>
+          <circle id="c-dot" cx="44" cy="270" r="6" fill="#FF4D00"/>
+          <circle id="c-ring" cx="44" cy="270" r="13" fill="none" stroke="rgba(255,77,0,0.4)" stroke-width="1.5"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="stage-bottom">
+      <div class="scrub-dots">
+        <span id="scrub-hint">스크롤로 시간 제어 ↓</span>
+        <div class="scrub-track"><div class="scrub-fill" id="scrub-fill"></div></div>
+      </div>
+      <div class="climax-tools" id="climax-tools">
+        <button class="pill" data-iso="principal">원금 5.7%</button>
+        <button class="pill" data-iso="simple">단리 17.2%</button>
+        <button class="pill" data-iso="compound">이자의 이자 77.1%</button>
+        <button class="pill on" data-iso="all">전체</button>
+        <button class="pill drawer-trigger" data-drawer="brain">왜 직선으로 착각할까? →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACT 2: ZERO-HOMEWORK FREE SLIDER -->
+<section id="act2">
+  <div class="wrap">
+    <span class="eyebrow"><i></i>ACT 02 · TACTILE EXPLORATION</span>
+    <h2 class="sec-h2">직접 구부려 보기.</h2>
+    <p class="sec-sub">미션도 정답도 없습니다. 두 레버를 움직이며 곡선이 꺾이는 감각만 느껴보세요.</p>
+
+    <div class="lab-card">
+      <div>
+        <div class="lab-readout">
+          <div class="lab-big" id="lab-val">1억 7,449만</div>
+          <div class="rule72-line">자산 2배 ≈ <strong>72 ÷ <span id="r72-r">10</span> = <span id="r72-y">7.2</span>년</strong></div>
+        </div>
+        <svg id="lab-svg" viewBox="0 0 540 210">
+          <line x1="0" y1="196" x2="540" y2="196" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+          <line id="lab-simple" x1="0" y1="184" x2="540" y2="160" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" stroke-dasharray="5 5"/>
+          <path id="lab-area" fill="url(#sigFill)"/>
+          <path id="lab-curve" fill="none" stroke="#FF4D00" stroke-width="3" stroke-linecap="round"/>
+          <path id="lab-real" fill="none" stroke="rgba(244,243,240,0.6)" stroke-width="2" stroke-dasharray="4 4" opacity="0"/>
+          <circle id="lab-dot" cx="540" cy="24" r="5.5" fill="#FF4D00"/>
+        </svg>
+      </div>
+
+      <div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>연 수익률</span><strong id="out-r">10%</strong></div>
+          <input type="range" id="in-r" min="2" max="16" step="1" value="10" />
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>시간</span><strong id="out-t">30년</strong></div>
+          <input type="range" id="in-t" min="5" max="40" step="1" value="30" />
+        </div>
+        <button class="toggle-inf" id="btn-inf">
+          <span>인플레이션 3% 반영</span>
+          <span id="inf-lbl">OFF</span>
+        </button>
+        <div id="inf-note"></div>
+        <div class="drawer-row">
+          <button class="pill drawer-trigger" data-drawer="why72">왜 하필 72인가? →</button>
+          <button class="pill drawer-trigger" data-drawer="fiveyears">5년 늦게 시작하면? →</button>
+          <button class="pill drawer-trigger" data-drawer="trap">깨지는 경계 조건 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ACT 3: EDITORIAL BENTO RETRIEVAL -->
+<section id="act3">
+  <div class="wrap">
+    <div class="bento-top">
+      <div>
+        <span class="eyebrow"><i></i>ACT 03 · BENTO RETRIEVAL</span>
+        <h2 class="sec-h2">한 판으로 봉인하기.</h2>
+      </div>
+      <div class="counter" id="b-counter">0 / 3 완성</div>
+    </div>
+
+    <div class="bento-grid">
+      <div class="b-card s7" data-q="1" data-ans="이자의 이자">
+        <span class="eyebrow">01 · ENGINE</span>
+        <h3>30년 뒤 자산의 77%를 만드는 진짜 동력은 원금이 아니라 <span class="slot">???</span>이다.</h3>
+        <div class="opts">
+          <button class="opt" data-v="초기 원금">초기 원금</button>
+          <button class="opt" data-v="이자의 이자">이자의 이자</button>
+        </div>
+        <div class="b-note"></div>
+      </div>
+
+      <div class="b-card s5" data-q="2" data-ans="9년">
+        <span class="eyebrow">02 · RULE OF 72</span>
+        <h3>연 8% 복리라면 자산이 2배 되는 데 약 <span class="slot">???</span> 걸린다.</h3>
+        <div class="opts">
+          <button class="opt" data-v="6년">6년</button>
+          <button class="opt" data-v="9년">9년</button>
+          <button class="opt" data-v="12년">12년</button>
+        </div>
+        <div class="b-note"></div>
+      </div>
+
+      <div class="b-card s5" data-q="3" data-ans="인플레이션">
+        <span class="eyebrow">03 · REAL RETURN</span>
+        <h3>구매력을 지키려면 명목 수익률에서 <span class="slot">???</span>을 빼야 한다.</h3>
+        <div class="opts">
+          <button class="opt" data-v="인플레이션">인플레이션</button>
+          <button class="opt" data-v="초기 기간">초기 기간</button>
+        </div>
+        <div class="b-note"></div>
+      </div>
+
+      <div class="b-card s7 unlocked">
+        <span class="eyebrow"><i></i>04 · TIME LEVERAGE</span>
+        <h3>늦게 시작하면 사라지는 것은 지루한 처음 5년이 아니라, 곡선이 수직으로 서는 <span class="slot">마지막 5년</span>이다.</h3>
+        <div class="b-note">연 10% 기준 25년(1.08억) vs 30년(1.74억) — 끝 5년이 전체의 38%.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  SIGNATURE GRAMMAR v2 · <span>NOIR × VERMILION × SERIF</span> · 1px Scrubbing · In-Context Drawer · Bento Retrieval
+</footer>
+
+<!-- IN-CONTEXT DRAWER -->
+<div id="backdrop"></div>
+<aside id="drawer" aria-hidden="true">
+  <button class="d-close" id="d-close" aria-label="닫기">✕</button>
+  <div id="drawer-content"></div>
+</aside>
+
+<script>
+(() => {
+  const fmt = v => v >= 10000
+    ? `${Math.floor(v/10000)}억 ${Math.round(v%10000).toLocaleString()}만`
+    : `${Math.round(v).toLocaleString()}만`;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // ACT 1: 1px Continuous Scroll Scrubbing with rAF Inertia
+  const runway = document.getElementById('act1-runway');
+  const px = y => 44 + (y / 30) * 680;
+  const py = v => 284 - (v / 18000) * 256;
+
+  let targetP = 0, curP = 0, lastPhase = -1, isolated = 'all';
+  const gP = document.getElementById('g-principal');
+  const gS = document.getElementById('g-simple');
+  const gC = document.getElementById('g-compound');
+
+  const phases = [
+    { tag: 'ACT 01 · BASELINE', h1: '원금은 바닥을 지킨다.', sub: '매년 10%씩 커지는 1,000만 원. 천천히 스크롤해 보세요.' },
+    { tag: 'ACT 01 · LINEAR TRAP', h1: '우리 뇌는 늘 직선으로 예측한다.', sub: '매년 100만 원씩 단순 합산하면 30년 뒤 4,000만 원.' },
+    { tag: 'ACT 01 · EXPONENTIAL IGNITION', h1: '하지만 복리는 직선을 배신한다.', sub: '이자에 다시 이자가 붙는 순간, 곡선이 하늘로 꺾입니다.' },
+    { tag: 'ACT 01 · CLIMAX', h1: '30년 뒤, 77%는 이자의 이자.', sub: '아래 칩으로 각 층의 비중을 확인하거나 서랍을 열어보세요.' }
+  ];
+
+  function renderScrub(p) {
+    document.getElementById('scrub-fill').style.width = `${(p * 100).toFixed(1)}%`;
+
+    // Phase 0: Principal line draws (0 .. 0.18)
+    const pFrac = clamp(p / 0.18, 0, 1);
+    const pEndX = 44 + pFrac * 680;
+    document.getElementById('p-line').setAttribute('x2', pEndX.toFixed(1));
+    document.getElementById('p-band').setAttribute('width', (pFrac * 680).toFixed(1));
+
+    // Phase 1: Simple interest line draws (0.18 .. 0.42)
+    const sFrac = clamp((p - 0.18) / 0.24, 0, 1);
+    const sYear = sFrac * 30;
+    const sVal = 1000 + 100 * sYear;
+    const sx = px(sYear), sy = py(sVal);
+    if (isolated === 'all') gS.setAttribute('opacity', sFrac > 0 ? '1' : '0');
+    document.getElementById('s-line').setAttribute('x2', sx.toFixed(1));
+    document.getElementById('s-line').setAttribute('y2', sy.toFixed(1));
+    document.getElementById('s-poly').setAttribute('points', `44,270 ${sx.toFixed(1)},${sy.toFixed(1)} ${sx.toFixed(1)},270`);
+    document.getElementById('s-dot').setAttribute('cx', sx.toFixed(1));
+    document.getElementById('s-dot').setAttribute('cy', sy.toFixed(1));
+    const sLbl = document.getElementById('s-lbl');
+    sLbl.setAttribute('x', (sx - 8).toFixed(1)); sLbl.setAttribute('y', (sy - 8).toFixed(1));
+    sLbl.textContent = sFrac > 0.2 ? `단리 ${fmt(sVal)}` : '';
+
+    // Phase 2: Compound Vermilion curve draws (0.42 .. 0.88)
+    const cFrac = clamp((p - 0.42) / 0.46, 0, 1);
+    const cYear = cFrac * 30;
+    const cVal = 1000 * Math.pow(1.1, cYear);
+    if (isolated === 'all') gC.setAttribute('opacity', cFrac > 0 ? '1' : '0');
+
+    if (cFrac > 0) {
+      const steps = Math.max(2, Math.round(cYear * 2));
+      const pts = [];
+      for (let i = 0; i <= steps; i++) {
+        const y = (i / steps) * cYear;
+        pts.push(`${px(y).toFixed(1)} ${py(1000 * Math.pow(1.1, y)).toFixed(1)}`);
+      }
+      const d = 'M ' + pts.join(' L ');
+      const endX = px(cYear).toFixed(1), endY = py(cVal).toFixed(1);
+      const sAtY = py(1000 + 100 * cYear).toFixed(1);
+      document.getElementById('c-line').setAttribute('d', d);
+      document.getElementById('c-area').setAttribute('d', `${d} L ${endX} ${sAtY} L 44 270 Z`);
+      document.getElementById('c-dot').setAttribute('cx', endX);
+      document.getElementById('c-dot').setAttribute('cy', endY);
+      document.getElementById('c-ring').setAttribute('cx', endX);
+      document.getElementById('c-ring').setAttribute('cy', endY);
+    }
+
+    // Rolling KPI & Year
+    const kpiNum = document.getElementById('kpi-num');
+    const kpiYr = document.getElementById('kpi-year');
+    const kpiRat = document.getElementById('kpi-ratio');
+    if (p < 0.18) {
+      kpiYr.textContent = `YEAR ${String(Math.round(pFrac * 30)).padStart(2,'0')} / 30`;
+      kpiNum.textContent = '1,000만'; kpiNum.classList.remove('lit');
+      kpiRat.textContent = '원금 기준선 · 이자 0%';
+    } else if (p < 0.42) {
+      kpiYr.textContent = `YEAR ${String(Math.round(sYear)).padStart(2,'0')} / 30`;
+      kpiNum.textContent = fmt(sVal); kpiNum.classList.remove('lit');
+      kpiRat.textContent = '단리 직선 · 이자의 이자 0%';
+    } else {
+      const sNow = 1000 + 100 * cYear;
+      const share = Math.max(0, ((cVal - sNow) / cVal) * 100);
+      kpiYr.textContent = `YEAR ${String(Math.round(cYear)).padStart(2,'0')} / 30`;
+      kpiNum.textContent = fmt(cVal); kpiNum.classList.add('lit');
+      kpiRat.textContent = `이자의 이자 비중 ${share.toFixed(1)}%`;
+    }
+
+    // Caption crossfade & Climax tools
+    const ph = p < 0.18 ? 0 : p < 0.42 ? 1 : p < 0.86 ? 2 : 3;
+    if (ph !== lastPhase) {
+      lastPhase = ph;
+      document.getElementById('phase-tag').textContent = phases[ph].tag;
+      document.getElementById('stage-h1').textContent = phases[ph].h1;
+      document.getElementById('stage-sub').textContent = phases[ph].sub;
+    }
+    const isClimax = p >= 0.84;
+    document.getElementById('climax-tools').classList.toggle('show', isClimax);
+    document.getElementById('scrub-hint').textContent = isClimax ? '해부 완료 · 아래로 탐색 ↓' : '스크롤로 시간 제어 ↓';
+  }
+
+  function updateScroll() {
+    const maxDoc = document.documentElement.scrollHeight - window.innerHeight;
+    document.getElementById('rail').style.width = `${clamp((window.scrollY / maxDoc) * 100, 0, 100)}%`;
+    const rRect = runway.getBoundingClientRect();
+    const runDist = runway.offsetHeight - window.innerHeight;
+    targetP = clamp(-rRect.top / runDist, 0, 1);
+
+    // Topbar active state
+    const a2 = document.getElementById('act2').getBoundingClientRect().top;
+    const a3 = document.getElementById('act3').getBoundingClientRect().top;
+    const active = a3 < window.innerHeight * 0.45 ? 'act3' : a2 < window.innerHeight * 0.45 ? 'act2' : 'act1';
+    document.querySelectorAll('.topbar a').forEach(a => a.classList.toggle('active', a.dataset.nav === active));
+  }
+  window.addEventListener('scroll', updateScroll, { passive: true });
+
+  function tick() {
+    if (Math.abs(targetP - curP) > 0.0004) {
+      curP += (targetP - curP) * 0.14;
+      renderScrub(curP);
+    }
+    requestAnimationFrame(tick);
+  }
+  renderScrub(0); updateScroll(); requestAnimationFrame(tick);
+
+  // Layer isolation chips
+  document.querySelectorAll('[data-iso]').forEach(btn => {
+    const setIso = () => {
+      isolated = btn.dataset.iso;
+      document.querySelectorAll('[data-iso]').forEach(b => b.classList.toggle('on', b === btn));
+      gP.setAttribute('opacity', isolated === 'all' || isolated === 'principal' ? '1' : '0.14');
+      gS.setAttribute('opacity', isolated === 'all' || isolated === 'simple' ? '1' : '0.14');
+      gC.setAttribute('opacity', isolated === 'all' || isolated === 'compound' ? '1' : '0.14');
+    };
+    btn.addEventListener('click', setIso);
+    btn.addEventListener('mouseenter', setIso);
+  });
+
+  // ACT 2: Zero-Homework Free Slider
+  const inR = document.getElementById('in-r'), inT = document.getElementById('in-t');
+  const btnInf = document.getElementById('btn-inf');
+  let infOn = false;
+
+  function renderLab() {
+    const r = +inR.value, t = +inT.value;
+    document.getElementById('out-r').textContent = `${r}%`;
+    document.getElementById('out-t').textContent = `${t}년`;
+    document.getElementById('r72-r').textContent = r;
+    document.getElementById('r72-y').textContent = (72 / r).toFixed(1);
+
+    const end = 1000 * Math.pow(1 + r / 100, t);
+    const simpEnd = 1000 * (1 + (r / 100) * t);
+    const realR = (1 + r / 100) / 1.03 - 1;
+    const realEnd = 1000 * Math.pow(1 + realR, t);
+    document.getElementById('lab-val').textContent = fmt(end);
+
+    const maxY = Math.max(4000, end * 1.1);
+    const ly = v => 196 - (v / maxY) * 172;
+    const cPts = [], rPts = [];
+    for (let i = 0; i <= t; i++) {
+      const x = (i / t) * 540;
+      cPts.push(`${x.toFixed(1)} ${ly(1000 * Math.pow(1 + r / 100, i)).toFixed(1)}`);
+      rPts.push(`${x.toFixed(1)} ${ly(1000 * Math.pow(1 + realR, i)).toFixed(1)}`);
+    }
+    const cd = 'M ' + cPts.join(' L ');
+    document.getElementById('lab-curve').setAttribute('d', cd);
+    document.getElementById('lab-area').setAttribute('d', `${cd} L 540 196 L 0 196 Z`);
+    document.getElementById('lab-dot').setAttribute('cy', ly(end));
+    document.getElementById('lab-simple').setAttribute('y1', ly(1000));
+    document.getElementById('lab-simple').setAttribute('y2', ly(simpEnd));
+
+    const rLine = document.getElementById('lab-real');
+    rLine.setAttribute('d', 'M ' + rPts.join(' L '));
+    rLine.setAttribute('opacity', infOn ? '1' : '0');
+    document.getElementById('inf-note').textContent = infOn
+      ? (r <= 3 ? `실질 구매력 ${fmt(realEnd)} — 수익률이 물가(3%)를 못 넘으면 실질 성장은 멈춥니다.`
+                : `물가 3% 반영 실질 구매력 ${fmt(realEnd)} (흰 점선)`)
+      : '';
+  }
+  inR.addEventListener('input', renderLab);
+  inT.addEventListener('input', renderLab);
+  btnInf.addEventListener('click', () => {
+    infOn = !infOn;
+    btnInf.classList.toggle('on', infOn);
+    document.getElementById('inf-lbl').textContent = infOn ? 'ON' : 'OFF';
+    renderLab();
+  });
+  renderLab();
+
+  // ACT 3: Editorial Bento Retrieval
+  const solved = new Set();
+  document.querySelectorAll('.b-card[data-q]').forEach(card => {
+    card.querySelectorAll('.opt').forEach(opt => {
+      opt.addEventListener('click', () => {
+        const note = card.querySelector('.b-note');
+        if (opt.dataset.v === card.dataset.ans) {
+          card.classList.add('unlocked');
+          card.querySelector('.slot').textContent = opt.dataset.v;
+          card.querySelector('.opts').style.display = 'none';
+          note.textContent = '봉인 완료.';
+          solved.add(card.dataset.q);
+          const cnt = document.getElementById('b-counter');
+          cnt.textContent = solved.size === 3 ? '3 / 3 봉인 완료' : `${solved.size} / 3 완성`;
+          if (solved.size === 3) cnt.classList.add('done');
+        } else {
+          card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+          note.textContent = '위 그래프나 72 ÷ 8을 잠깐 떠올려 보세요.';
+        }
+      });
+    });
+  });
+
+  // IN-CONTEXT DRAWER
+  const drawers = {
+    brain: `<span class="eyebrow"><i></i>PSYCHOLOGY</span><h3>왜 인간의 뇌는 곡선을 직선으로 착각할까?</h3><p>수십만 년 동안 인류가 경험한 변화(이동 거리, 비축량)는 거의 모두 <strong>덧셈(선형)</strong>이었습니다. 우리 뇌에는 지수 곡선을 직감하는 회로가 없습니다.</p><div class="d-box"><strong>종이접기 테스트</strong><br/>0.1mm 종이를 42번 접으면 무릎 높이 같지만, 실제로는 지구에서 달까지 거리(약 44만 km)를 넘습니다.</div>`,
+    why72: `<span class="eyebrow"><i></i>MATHEMATICS</span><h3>왜 69.3이 아니라 하필 '72'일까?</h3><p>원금이 2배가 되는 식 <code>(1+r)^t = 2</code>를 자연로그로 풀면 <code>t ≈ 69.3 / r(%)</code>입니다.</p><div class="d-box"><strong>약수가 12개인 숫자</strong><br/>72는 2, 3, 4, 6, 8, 9, 12로 모두 딱 나눠 떨어져 암산에 완벽하고, 6~10% 구간에서는 실제 오차도 더 작습니다.</div>`,
+    fiveyears: `<span class="eyebrow"><i></i>TIME LEVERAGE</span><h3>5년 늦게 시작하면 잃는 것은 '마지막 5년'</h3><p>25세 대신 30세에 시작하면 지루한 앞 5년이 아니라, 곡선이 수직으로 치솟는 <strong>가장 가파른 끝 5년</strong>이 잘려 나갑니다.</p><div class="d-box">연 10% · 1,000만 원 기준<br/>30년: <strong>1억 7,449만</strong> vs 25년: 1억 835만 (격차 6,614만)</div>`,
+    trap: `<span class="eyebrow"><i></i>EDGE CASE</span><h3>72의 법칙이 깨지는 경계</h3><p><strong>1. 초고수익률(20%+):</strong> 수익률이 커질수록 72 대신 76~80에 가까워집니다.</p><p><strong>2. 하락장의 비대칭:</strong> -50% 손실 후 +50%가 올라도 원금이 되지 않습니다(100→50→75). 복구엔 +100%가 필요합니다.</p>`
+  };
+  const drawer = document.getElementById('drawer'), bd = document.getElementById('backdrop');
+  const closeD = () => { drawer.classList.remove('open'); bd.classList.remove('open'); };
+  document.querySelectorAll('[data-drawer]').forEach(el => {
+    el.addEventListener('click', () => {
+      document.getElementById('drawer-content').innerHTML = drawers[el.dataset.drawer] || '';
+      drawer.classList.add('open'); bd.classList.add('open');
+    });
+  });
+  document.getElementById('d-close').addEventListener('click', closeD);
+  bd.addEventListener('click', closeD);
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') closeD(); });
+})();
+</script>
+</body>
+</html>
