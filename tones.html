@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="mono">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#09090B" id="meta-theme" />
+<title>4가지 시각 톤 라이브 비교 — 나만의 학습 문법</title>
+<style>
+  :root {
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --font-display: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    --font-num: -apple-system, BlinkMacSystemFont, sans-serif;
+    --bg-pattern: none;
+  }
+  /* A: Monochrome + Single Signal */
+  [data-theme="mono"] {
+    --bg: #09090B; --surface: #121216; --surface-2: #18181D;
+    --border: rgba(255,255,255,0.11); --text: #F4F4F5; --muted: #7A7A85;
+    --accent: #FF4D00; --accent-soft: rgba(255,77,0,0.14); --dim-line: rgba(255,255,255,0.22);
+  }
+  /* B: Swiss Warm Paper & Vermilion */
+  [data-theme="paper"] {
+    --bg: #F5F2EB; --surface: #FFFDF8; --surface-2: #ECE7DC;
+    --border: rgba(22,21,19,0.13); --text: #161513; --muted: #6E6A62;
+    --accent: #D9411E; --accent-soft: rgba(217,65,30,0.11); --dim-line: rgba(22,21,19,0.22);
+    --font-display: "AppleMyungjo", "NanumMyeongjo", Georgia, serif;
+  }
+  /* C: Obsidian & Champagne Gold */
+  [data-theme="obsidian"] {
+    --bg: #0A0908; --surface: #141210; --surface-2: #1C1915;
+    --border: rgba(224,180,106,0.22); --text: #F3EDE2; --muted: #8E8577;
+    --accent: #E0B46A; --accent-soft: rgba(224,180,106,0.14); --dim-line: rgba(243,237,226,0.22);
+    --font-num: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  /* D: Deep Slate & Drafting Grid */
+  [data-theme="slate"] {
+    --bg: #0B0F17; --surface: rgba(17,24,39,0.86); --surface-2: rgba(30,41,59,0.72);
+    --border: rgba(148,163,184,0.18); --text: #F1F5F9; --muted: #94A3B8;
+    --accent: #38BDF8; --accent-soft: rgba(56,189,248,0.14); --dim-line: rgba(148,163,184,0.28);
+    --font-num: ui-monospace, "SF Mono", Menlo, monospace;
+    --bg-pattern: linear-gradient(rgba(148,163,184,0.06) 1px, transparent 1px),
+                  linear-gradient(90deg, rgba(148,163,184,0.06) 1px, transparent 1px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: var(--bg); background-image: var(--bg-pattern); background-size: 28px 28px;
+    color: var(--text); font-family: var(--font-body); line-height: 1.5;
+    transition: background-color 0.35s var(--ease), color 0.35s var(--ease);
+    padding: 80px 18px 64px; -webkit-font-smoothing: antialiased;
+  }
+  /* Top Sticky Theme Switcher */
+  .switcher {
+    position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 50;
+    display: flex; gap: 4px; padding: 5px; border-radius: 999px;
+    background: var(--surface); border: 1px solid var(--border);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.22); backdrop-filter: blur(16px);
+    max-width: calc(100% - 20px); overflow-x: auto; scrollbar-width: none;
+  }
+  .switcher::-webkit-scrollbar { display: none; }
+  .tab {
+    cursor: pointer; border: none; background: transparent; color: var(--muted);
+    font: inherit; font-size: 12px; font-weight: 600; padding: 8px 13px; border-radius: 999px;
+    white-space: nowrap; transition: all 0.25s var(--ease);
+  }
+  .tab.active { background: var(--accent); color: #fff; }
+  [data-theme="obsidian"] .tab.active, [data-theme="slate"] .tab.active { color: #09090B; }
+
+  .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  .tone-meta { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+  .eyebrow {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--accent); font-family: var(--font-num);
+  }
+  .tone-desc { font-size: 12px; color: var(--muted); }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+    padding: 26px; transition: all 0.35s var(--ease);
+  }
+  h1 {
+    font-family: var(--font-display); font-size: clamp(1.75rem, 5vw, 2.7rem);
+    line-height: 1.16; letter-spacing: -0.03em; margin: 8px 0 10px;
+  }
+  .lead { font-size: 0.96rem; color: var(--muted); }
+  .big-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin: 18px 0 8px; flex-wrap: wrap; }
+  .big-num {
+    font-family: var(--font-num); font-size: clamp(2rem, 6vw, 3.1rem); font-weight: 700;
+    letter-spacing: -0.04em; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums;
+  }
+  .chip-btn {
+    cursor: pointer; font: inherit; font-size: 12px; font-weight: 600;
+    padding: 7px 13px; border-radius: 999px; background: var(--accent-soft);
+    color: var(--accent); border: 1px solid transparent; transition: all 0.2s;
+  }
+  .chip-btn:hover { border-color: var(--accent); }
+  svg { width: 100%; height: 155px; display: block; overflow: visible; }
+  /* Mini free slider */
+  .slider-row { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .slider-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px; }
+  .slider-head strong { font-family: var(--font-num); color: var(--accent); }
+  input[type="range"] {
+    width: 100%; -webkit-appearance: none; height: 5px; border-radius: 999px;
+    background: var(--surface-2); outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--accent); cursor: pointer; border: 3px solid var(--surface);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.28);
+  }
+  /* Mini Bento 2-up */
+  .bento { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; }
+  .bento .card { padding: 20px; border-radius: 18px; }
+  .bento h3 { font-family: var(--font-display); font-size: 1.05rem; margin: 6px 0 10px; line-height: 1.38; }
+  .slot {
+    display: inline-block; padding: 1px 8px; border-radius: 6px;
+    background: var(--accent-soft); color: var(--accent); border: 1px dashed var(--accent);
+  }
+  .unlocked .slot { border-style: solid; font-weight: 700; }
+  .opts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .opt {
+    cursor: pointer; font: inherit; font-size: 12px; font-weight: 600;
+    padding: 6px 11px; border-radius: 10px; background: var(--surface-2);
+    color: var(--text); border: 1px solid var(--border);
+  }
+  .opt:hover { border-color: var(--accent); }
+  /* Mini Inline Drawer */
+  #drawer {
+    margin-top: 12px; padding: 14px 16px; border-radius: 14px;
+    background: var(--surface-2); border-left: 3px solid var(--accent);
+    font-size: 13px; color: var(--muted); display: none;
+  }
+  #drawer.open { display: block; }
+  #drawer strong { color: var(--text); }
+  @media (max-width: 640px) {
+    .bento { grid-template-columns: 1fr; }
+    .card { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+<nav class="switcher" aria-label="시각 톤 선택">
+  <button class="tab active" data-t="mono">A 모노크롬+시그널</button>
+  <button class="tab" data-t="paper">B 스위스 웜 페이퍼</button>
+  <button class="tab" data-t="obsidian">C 옵시디언 골드</button>
+  <button class="tab" data-t="slate">D 딥 슬레이트 그리드</button>
+</nav>
+
+<main class="wrap">
+  <div class="tone-meta">
+    <span class="eyebrow" id="tone-label">TONE A · MONOCHROME + SINGLE SIGNAL</span>
+    <span class="tone-desc" id="tone-desc">극도로 절제된 무채색 위에 핵심 변화 1개만 점등</span>
+  </div>
+
+  <!-- 1 & 2: Diet Scrolly Card + Free Slider -->
+  <section class="card">
+    <span class="eyebrow">30년 복리 해부 · 텍스트 다이어트 샘플</span>
+    <h1>77%는 이자의 이자.</h1>
+    <p class="lead">원금 1,000만 원. 직선이 아니라 곡선으로 커집니다.</p>
+
+    <div class="big-row">
+      <div>
+        <div class="big-num" id="kpi">1억 7,449만</div>
+        <div class="tone-desc" id="kpi-sub">연 10% · 30년 기준 (자산 2배 약 7.2년)</div>
+      </div>
+      <button class="chip-btn" id="drawer-btn">왜 직선으로 착각할까? →</button>
+    </div>
+
+    <div id="drawer">
+      <strong>제자리 심화 서랍:</strong> 인간의 뇌는 덧셈(직선) 환경에 진화해 지수 곡선을 본능적으로 과소평가합니다. 새 페이지 이동 없이 여기서 바로 깊이를 엽니다.
+    </div>
+
+    <svg viewBox="0 0 600 155" style="margin-top:12px;">
+      <line x1="0" y1="145" x2="600" y2="145" stroke="var(--border)" stroke-width="1"/>
+      <line x1="0" y1="132" x2="600" y2="106" stroke="var(--dim-line)" stroke-width="2" stroke-dasharray="5 5"/>
+      <path id="curve" fill="none" stroke="var(--accent)" stroke-width="3.2" stroke-linecap="round"/>
+      <circle id="dot" cx="600" cy="18" r="5.5" fill="var(--accent)"/>
+    </svg>
+
+    <div class="slider-row">
+      <div class="slider-head">
+        <span>미션 없는 자유 탐색 · 연 수익률</span>
+        <strong id="r-val">10%</strong>
+      </div>
+      <input type="range" id="r-slider" min="2" max="16" step="1" value="10" />
+    </div>
+  </section>
+
+  <!-- 3: Mini Bento Retrieval -->
+  <section class="bento">
+    <div class="card" id="b1">
+      <span class="eyebrow">BENTO RETRIEVAL</span>
+      <h3>연 8% 복리면 자산 2배까지 약 <span class="slot" id="slot">???</span> 걸린다.</h3>
+      <div class="opts">
+        <button class="opt" data-ok="0">6년</button>
+        <button class="opt" data-ok="1">9년</button>
+        <button class="opt" data-ok="0">12년</button>
+      </div>
+    </div>
+    <div class="card unlocked">
+      <span class="eyebrow">ANCHOR CARD</span>
+      <h3>늦게 시작하면 잃는 것은 <span class="slot">마지막 5년</span>이다.</h3>
+      <p class="tone-desc">가장 가파른 끝 구간이 사라집니다.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const info = {
+    mono: { lbl: 'TONE A · MONOCHROME + SINGLE SIGNAL', desc: '극도로 절제된 무채색 위에 핵심 변화 1개만 점등', bg: '#09090B' },
+    paper: { lbl: 'TONE B · SWISS WARM PAPER', desc: '따뜻한 미색 종이 + 명조 헤드라인 + 주홍 잉크 (디터 람스·매거진 감성)', bg: '#F5F2EB' },
+    obsidian: { lbl: 'TONE C · OBSIDIAN & CHAMPAGNE GOLD', desc: '딥 블랙 + 웜 아이보리 + 절제된 금빛 & 모노스페이스 숫자 (도록 감성)', bg: '#0A0908' },
+    slate: { lbl: 'TONE D · DEEP SLATE & DRAFTING GRID', desc: '미세 제도판 격자 + 실버·시안 라인 (Linear/Stripe 아틀라스 감성)', bg: '#0B0F17' }
+  };
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const t = btn.dataset.t;
+      document.documentElement.setAttribute('data-theme', t);
+      document.getElementById('meta-theme').setAttribute('content', info[t].bg);
+      document.getElementById('tone-label').textContent = info[t].lbl;
+      document.getElementById('tone-desc').textContent = info[t].desc;
+      document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  const slider = document.getElementById('r-slider');
+  const fmt = v => v >= 10000 ? `${Math.floor(v/10000)}억 ${Math.round(v%10000).toLocaleString()}만` : `${Math.round(v).toLocaleString()}만`;
+  function draw() {
+    const r = +slider.value;
+    document.getElementById('r-val').textContent = `${r}%`;
+    const end = 1000 * Math.pow(1 + r / 100, 30);
+    document.getElementById('kpi').textContent = fmt(end);
+    document.getElementById('kpi-sub').textContent = `연 ${r}% · 30년 기준 (자산 2배 약 ${(72 / r).toFixed(1)}년)`;
+    const maxY = Math.max(4500, end * 1.08);
+    const pts = [];
+    for (let y = 0; y <= 30; y++) {
+      const x = (y / 30) * 600;
+      const py = 142 - (1000 * Math.pow(1 + r / 100, y) / maxY) * 126;
+      pts.push(`${x.toFixed(1)} ${py.toFixed(1)}`);
+    }
+    document.getElementById('curve').setAttribute('d', 'M ' + pts.join(' L '));
+    document.getElementById('dot').setAttribute('cy', pts[pts.length - 1].split(' ')[1]);
+  }
+  slider.addEventListener('input', draw);
+  draw();
+
+  document.getElementById('drawer-btn').addEventListener('click', () => {
+    document.getElementById('drawer').classList.toggle('open');
+  });
+  document.querySelectorAll('.opt').forEach(o => {
+    o.addEventListener('click', () => {
+      if (o.dataset.ok === '1') {
+        document.getElementById('b1').classList.add('unlocked');
+        document.getElementById('slot').textContent = '9년';
+        o.parentElement.style.display = 'none';
+      } else {
+        o.style.opacity = '0.35';
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
