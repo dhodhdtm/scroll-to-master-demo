@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#070709" id="m-theme" />
+<title>추천안 6선 라이브 갤러리 — 나만의 학습 문법</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --serif: "Noto Serif KR", "AppleMyungjo", Georgia, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans); background: #0B0B0E; color: #F4F4F5;
+    line-height: 1.5; padding: 28px 18px 80px; -webkit-font-smoothing: antialiased;
+    transition: background 0.35s var(--ease), color 0.35s var(--ease);
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  header { margin-bottom: 24px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
+  header h1 { font-size: clamp(1.4rem, 3.5vw, 2rem); letter-spacing: -0.03em; }
+  header p { font-size: 13px; color: #8A8A96; }
+  /* 6 Curated Mini-Portal Cards */
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .pick {
+    cursor: pointer; border-radius: 22px; padding: 22px; position: relative;
+    transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+    display: flex; flex-direction: column; justify-content: space-between; min-height: 285px;
+    border: 1px solid var(--bd); background-color: var(--bg); color: var(--fg);
+    background-image: var(--pat, none); background-size: 24px 24px;
+    text-align: left; font-family: var(--sans); overflow: hidden;
+  }
+  .pick:hover { transform: translateY(-4px); box-shadow: 0 20px 44px rgba(0,0,0,0.35); }
+  .pick.selected { outline: 2.5px solid var(--ac); outline-offset: 2px; }
+  .p-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .p-num { font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--ac); }
+  .p-badge {
+    font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 99px;
+    background: var(--ac-soft); color: var(--ac);
+  }
+  .p-title {
+    font-family: var(--hfont); font-size: 1.48rem; line-height: 1.22; letter-spacing: -0.03em;
+    margin: 12px 0 4px; font-weight: 700;
+  }
+  .p-sub { font-size: 12px; color: var(--mt); }
+  .p-svg { width: 100%; height: 74px; margin: 14px 0 12px; overflow: visible; }
+  .p-foot {
+    display: flex; justify-content: space-between; align-items: center; padding-top: 12px;
+    border-top: 1px solid var(--bd); font-size: 11px; color: var(--mt);
+  }
+  .p-kpi { font-family: var(--nfont); font-weight: 700; font-size: 1.05rem; color: var(--ac); }
+  .swatches { display: flex; gap: 5px; }
+  .sw { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(128,128,128,0.35); }
+
+  /* Full-Width Live Stage Preview below Grid */
+  .stage-shell {
+    margin-top: 28px; border-radius: 26px; padding: 32px; border: 1px solid var(--bd);
+    background-color: var(--bg); color: var(--fg);
+    background-image: var(--pat, none); background-size: 24px 24px;
+    transition: all 0.35s var(--ease);
+  }
+  .st-head { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; margin-bottom: 18px; }
+  .st-title { font-family: var(--hfont); font-size: clamp(1.7rem, 4.2vw, 2.7rem); line-height: 1.15; letter-spacing: -0.03em; margin-top: 6px; }
+  .st-kpi { font-family: var(--nfont); font-size: clamp(1.9rem, 4.5vw, 3rem); font-weight: 700; color: var(--ac); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+  .st-grid { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 28px; align-items: center; }
+  .st-svg { width: 100%; height: 175px; overflow: visible; }
+  .st-card {
+    background: var(--sf); border: 1px solid var(--bd); border-radius: 18px; padding: 20px;
+  }
+  .st-card h3 { font-family: var(--hfont); font-size: 1.05rem; margin: 6px 0 10px; line-height: 1.4; }
+  .slot {
+    display: inline-block; padding: 1px 8px; border-radius: 6px;
+    background: var(--ac-soft); color: var(--ac); border: 1px solid var(--ac); font-weight: 700; font-family: var(--sans);
+  }
+  .ctrl-row { margin-top: 14px; }
+  .ctrl-row label { display: flex; justify-content: space-between; font-size: 12px; color: var(--mt); margin-bottom: 8px; }
+  .ctrl-row strong { color: var(--ac); font-family: var(--nfont); }
+  input[type="range"] { width: 100%; -webkit-appearance: none; height: 4px; border-radius: 99px; background: var(--bd); outline: none; }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--ac); border: 3px solid var(--bg); cursor: pointer;
+  }
+  .meta-line { margin-top: 14px; font-size: 12px; color: var(--mt); display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag { padding: 4px 10px; border-radius: 99px; background: var(--sf); border: 1px solid var(--bd); }
+
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } .st-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } .stage-shell { padding: 22px 18px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>나만의 학습 문법 · 추천안 6선</h1>
+      <p>카드를 누르면 아래 라이브 프리뷰가 해당 조합으로 즉시 바뀝니다.</p>
+    </div>
+    <p id="active-name" style="font-weight:700;color:#fff;">선택됨: 01 Noir Signal Editorial</p>
+  </header>
+
+  <section class="grid" id="grid"></section>
+
+  <!-- Live Interactive Preview of Selected Pick -->
+  <section class="stage-shell" id="stage">
+    <div class="st-head">
+      <div>
+        <div class="p-num" id="st-num">PICK 01 · NOIR SIGNAL EDITORIAL</div>
+        <h2 class="st-title">30년 뒤, 77%는 이자의 이자.</h2>
+      </div>
+      <div style="text-align:right;">
+        <div class="p-sub" id="st-sub">연 10% · 자산 2배 약 7.2년</div>
+        <div class="st-kpi" id="st-kpi">1억 7,449만</div>
+      </div>
+    </div>
+    <div class="st-grid">
+      <div>
+        <svg class="st-svg" viewBox="0 0 560 175">
+          <line x1="0" y1="162" x2="560" y2="162" stroke="var(--bd)" stroke-width="1"/>
+          <line x1="0" y1="148" x2="560" y2="120" stroke="var(--mt)" stroke-width="1.8" stroke-dasharray="5 5" opacity="0.5"/>
+          <path id="st-curve" fill="none" stroke="var(--ac)" stroke-width="3.2" stroke-linecap="round"/>
+          <circle id="st-dot" cx="560" cy="18" r="5.5" fill="var(--ac)"/>
+        </svg>
+        <div class="ctrl-row">
+          <label><span>직접 구부려 보기 · 연 수익률</span><strong id="st-r">10%</strong></label>
+          <input type="range" id="st-slider" min="3" max="16" step="1" value="10" />
+        </div>
+      </div>
+      <div class="st-card">
+        <div class="p-num">BENTO ANCHOR SAMPLE</div>
+        <h3>늦게 시작하면 잃는 것은 처음 5년이 아니라 <span class="slot">마지막 5년</span>이다.</h3>
+        <p class="p-sub" id="st-vibe"></p>
+        <div class="meta-line" id="st-tags"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const picks = [
+    {
+      id: '01', name: 'Noir Signal Editorial', badge: '강렬 · 시네마틱',
+      vibe: '딥 블랙 위 버밀리온 1컬러 점등 + 명조 헤드라인. 전시 도록 같은 압도적 집중감.',
+      tags: ['딥 블랙', '버밀리온', '명조+고딕'],
+      vars: { bg:'#070709', sf:'#111116', fg:'#F4F3F0', mt:'#7C7C86', bd:'rgba(255,255,255,0.1)', ac:'#FF4D00', 'ac-soft':'rgba(255,77,0,0.15)', hfont:'var(--serif)', nfont:'var(--sans)', pat:'none' }
+    },
+    {
+      id: '02', name: 'Warm Braun Paper', badge: '장시간 학습 최강',
+      vibe: '따뜻한 미색 종이 + 딥 잉크 + 코발트 블루. 눈이 가장 편한 스위스 공업 디자인 감성.',
+      tags: ['웜 페이퍼', '코발트 블루', '고딕+모노'],
+      vars: { bg:'#F4F0E8', sf:'#FFFDF8', fg:'#161513', mt:'#6B675E', bd:'rgba(22,21,19,0.12)', ac:'#1D4ED8', 'ac-soft':'rgba(29,78,216,0.11)', hfont:'var(--sans)', nfont:'var(--mono)', pat:'none' }
+    },
+    {
+      id: '03', name: 'Forest & Ivory', badge: '지적 · 아카데미',
+      vibe: '깊은 에버그린 + 크림 아이보리 + 웜 골드. 파이낸셜 타임즈·서재 같은 깊이감.',
+      tags: ['딥 포레스트', '샴페인 골드', '명조+고딕'],
+      vars: { bg:'#091612', sf:'#10221C', fg:'#F3EFE6', mt:'#859B92', bd:'rgba(217,167,86,0.2)', ac:'#D9A756', 'ac-soft':'rgba(217,167,86,0.14)', hfont:'var(--serif)', nfont:'var(--mono)', pat:'none' }
+    },
+    {
+      id: '04', name: 'Swiss Pure Grid', badge: '원리 · 도식 끝판왕',
+      vibe: '순백 제도판 격자 + 순흑 + 시그널 레드. 바우하우스 포스터처럼 구조가 1초 만에 꽂힘.',
+      tags: ['화이트 그리드', '시그널 레드', '극절제 고딕'],
+      vars: { bg:'#FFFFFF', sf:'#F8F8FA', fg:'#0A0A0C', mt:'#686872', bd:'rgba(10,10,12,0.12)', ac:'#E11D48', 'ac-soft':'rgba(225,29,72,0.1)', hfont:'var(--sans)', nfont:'var(--mono)',
+        pat:'linear-gradient(rgba(10,10,12,0.045) 1px,transparent 1px),linear-gradient(90deg,rgba(10,10,12,0.045) 1px,transparent 1px)' }
+    },
+    {
+      id: '05', name: 'Midnight Acid', badge: '테크 · AI · 미래감',
+      vibe: '딥 슬레이트 차콜 + 애시드 라임. 가장 현대적이고 날카로운 테크 아틀라스 무드.',
+      tags: ['딥 차콜', '애시드 라임', '고딕+모노'],
+      vars: { bg:'#0B0D12', sf:'#131722', fg:'#EEF1F5', mt:'#848EA0', bd:'rgba(148,163,184,0.16)', ac:'#B8F200', 'ac-soft':'rgba(184,242,0,0.14)', hfont:'var(--sans)', nfont:'var(--mono)',
+        pat:'linear-gradient(rgba(148,163,184,0.05) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,0.05) 1px,transparent 1px)' }
+    },
+    {
+      id: '06', name: 'Sand & Terracotta', badge: '부드러운 에세이',
+      vibe: '샌드 베이지 + 에스프레소 브라운 + 테라코타. Kinfolk 매거진처럼 감성적이고 따뜻한 결.',
+      tags: ['샌드 베이지', '테라코타', '명조+고딕'],
+      vars: { bg:'#FAF6F0', sf:'#FFFFFF', fg:'#231F1D', mt:'#7D726B', bd:'rgba(35,31,29,0.11)', ac:'#C8553D', 'ac-soft':'rgba(200,85,61,0.11)', hfont:'var(--serif)', nfont:'var(--sans)', pat:'none' }
+    }
+  ];
+
+  const styleStr = v => Object.entries(v).map(([k,val]) => `--${k}:${val}`).join(';');
+  const grid = document.getElementById('grid');
+
+  picks.forEach((p, idx) => {
+    const el = document.createElement('button');
+    el.className = 'pick' + (idx === 0 ? ' selected' : '');
+    el.style.cssText = styleStr(p.vars);
+    el.innerHTML = `
+      <div>
+        <div class="p-top"><span class="p-num">PICK ${p.id}</span><span class="p-badge">${p.badge}</span></div>
+        <div class="p-title">${p.name}</div>
+        <div class="p-sub">${p.tags.join(' · ')}</div>
+      </div>
+      <svg class="p-svg" viewBox="0 0 260 74">
+        <line x1="0" y1="68" x2="260" y2="50" stroke="var(--mt)" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.45"/>
+        <path d="M 0 68 C 90 66, 175 52, 260 8" fill="none" stroke="var(--ac)" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="260" cy="8" r="4" fill="var(--ac)"/>
+      </svg>
+      <div class="p-foot">
+        <span class="p-kpi">1억 7,449만</span>
+        <span class="swatches">
+          <i class="sw" style="background:${p.vars.bg}"></i>
+          <i class="sw" style="background:${p.vars.fg}"></i>
+          <i class="sw" style="background:${p.vars.ac}"></i>
+        </span>
+      </div>`;
+    el.addEventListener('click', () => selectPick(idx, true));
+    grid.appendChild(el);
+  });
+
+  const stage = document.getElementById('stage');
+  function selectPick(idx, scrollToStage) {
+    const p = picks[idx];
+    document.querySelectorAll('.pick').forEach((c, i) => c.classList.toggle('selected', i === idx));
+    stage.style.cssText = styleStr(p.vars);
+    document.getElementById('m-theme').setAttribute('content', p.vars.bg);
+    document.getElementById('active-name').textContent = `선택됨: ${p.id} ${p.name}`;
+    document.getElementById('st-num').textContent = `PICK ${p.id} · ${p.name.toUpperCase()}`;
+    document.getElementById('st-vibe').textContent = p.vibe;
+    document.getElementById('st-tags').innerHTML = p.tags.map(t => `<span class="tag">${t}</span>`).join('');
+    if (scrollToStage && window.innerWidth <= 900) stage.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  const slider = document.getElementById('st-slider');
+  const fmt = v => v >= 10000 ? `${Math.floor(v/10000)}억 ${Math.round(v%10000).toLocaleString()}만` : `${Math.round(v).toLocaleString()}만`;
+  function draw() {
+    const r = +slider.value;
+    document.getElementById('st-r').textContent = `${r}%`;
+    const end = 1000 * Math.pow(1 + r / 100, 30);
+    document.getElementById('st-kpi').textContent = fmt(end);
+    document.getElementById('st-sub').textContent = `연 ${r}% · 자산 2배 약 ${(72 / r).toFixed(1)}년`;
+    const maxY = Math.max(4500, end * 1.08);
+    const pts = [];
+    for (let y = 0; y <= 30; y++) {
+      const x = (y / 30) * 560;
+      const py = 160 - (1000 * Math.pow(1 + r / 100, y) / maxY) * 144;
+      pts.push(`${x.toFixed(1)} ${py.toFixed(1)}`);
+    }
+    document.getElementById('st-curve').setAttribute('d', 'M ' + pts.join(' L '));
+    document.getElementById('st-dot').setAttribute('cy', pts[pts.length - 1].split(' ')[1]);
+  }
+  slider.addEventListener('input', draw);
+  selectPick(0, false);
+  draw();
+})();
+</script>
+</body>
+</html>
